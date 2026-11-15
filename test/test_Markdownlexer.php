@@ -5,16 +5,14 @@ require_once __DIR__ . '/../scr/Markdownlexer.php';
 $lexer = new MarkdownLexer();
 
 $markdown = <<<MD
-# Database Systems
+> First blockquote line
+> Second blockquote line
 
-This is the first line
-and this is the second line.
+This is a paragraph.
 
-```php
-echo "Hello";
-```
+> Another blockquote
 
-This is another paragraph.
+# A heading
 MD;
 
 $tokens = $lexer->tokenize($markdown);

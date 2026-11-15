@@ -36,6 +36,7 @@ class MarkdownLexer
         'HEADING' => '/^(#{1,6})\s+(.+)$/',
         'FENCE'   => '/^```(\w+)?\s*$/',
         'BLANK_LINE' => '/^\s*$/',
+        'BLOCKQUOTE' => '/^>\s?(.*)$/',
     ];
 
     private function flushParagraph(array &$tokens, array &$paragraphContent): void
@@ -53,6 +54,21 @@ class MarkdownLexer
         return;
     }
 
+    private function flushBlockquote(array &$tokens, array &$blockquoteContent): void
+    {
+        // Your implementation here
+
+        if (!empty($blockquoteContent)) {
+            $token = array(
+                'type' => 'BLOCKQUOTE',
+                'content' => implode("\n", $blockquoteContent)
+            );
+            array_push($tokens, $token);
+            $blockquoteContent = [];
+        }
+        return;
+    }
+
     public function tokenize(string $markdown): array
     {
         $lines = explode("\n", $markdown);
@@ -65,7 +81,6 @@ class MarkdownLexer
 
         // later to be used for the paragraph 
         $paragraphContent = [];
-
         /*** 
          * When to flush a paragraph 
          *  Blank line
@@ -73,6 +88,10 @@ class MarkdownLexer
          * FENCE 
          * EOF
          */
+
+        // later to be used for the blockquote
+        $blockquoteContent = [];
+
 
         foreach ($lines as $line) {
             $matched = false;
@@ -116,7 +135,6 @@ class MarkdownLexer
                     $this->flushParagraph($tokens, $paragraphContent);
 
                     $matched = true;
-
                     $token = array(
                         'type' => $tokenType,
                         'matches' => $matches
@@ -124,6 +142,9 @@ class MarkdownLexer
 
                     //verify is it code block that we matched 
                     if ($tokenType == 'FENCE') {
+                        // flush the blockquote content if any
+                        $this->flushBlockquote($tokens, $blockquoteContent);
+
                         $insideCodeBlock = true;
                         $codeLanguage = (($matches[1] ?? '') !== '')
                             ? $matches[1]
@@ -132,8 +153,14 @@ class MarkdownLexer
 
                         //skip the outer loop 
                         continue 2;
+                    } else if ($tokenType == 'BLOCKQUOTE') {
+                        // add the content to the blockquote content
+                        array_push($blockquoteContent, $matches[1]);
+                        continue 2;
                     }
 
+                    // flush the blockquote content if any
+                    $this->flushBlockquote($tokens, $blockquoteContent);
 
                     array_push($tokens, $token);
 
@@ -143,6 +170,10 @@ class MarkdownLexer
 
             //check if it is not matched 
             if ($matched == false) {
+
+                // flush any pending blockquote before starting a paragraph
+                $this->flushBlockquote($tokens, $blockquoteContent);
+
                 //mark it as unknown 
                 array_push($paragraphContent, $line);
             }
@@ -159,6 +190,8 @@ class MarkdownLexer
             array_push($tokens, $token);
         }
 
+        // flush the blockquote content if any at the end of the file
+        $this->flushBlockquote($tokens, $blockquoteContent);
 
         // flush the paragraph content if any at the end of the file
         $this->flushParagraph($tokens, $paragraphContent);
