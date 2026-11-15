@@ -148,6 +148,19 @@ class MarkdownLexer
             }
         }
 
+
+        // code fence is not closed
+        if ($insideCodeBlock) {
+            $token = [
+                'type' => 'CODE_BLOCK',
+                'language' => $codeLanguage,
+                'content' => implode("\n", $codeContent)
+            ];
+            array_push($tokens, $token);
+        }
+
+
+        // flush the paragraph content if any at the end of the file
         $this->flushParagraph($tokens, $paragraphContent);
 
         return $tokens;
