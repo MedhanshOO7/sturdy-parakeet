@@ -12,7 +12,16 @@ This is a paragraph.
 
 > Another blockquote
 
+- Unordered list item 1
+- Unordered list item 2
+- Unordered list item 3
+
 # A heading
+
+- Unordered list item -1
+
+1. Ordered list item 1
+2. Ordered list item 2
 MD;
 
 $tokens = $lexer->tokenize($markdown);

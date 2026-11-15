@@ -37,6 +37,8 @@ class MarkdownLexer
         'FENCE'   => '/^```(\w+)?\s*$/',
         'BLANK_LINE' => '/^\s*$/',
         'BLOCKQUOTE' => '/^>\s?(.*)$/',
+        'UNORDERED_LIST' => '/^\s*([-*+])\s+(.+)$/',
+        'ORDERED_LIST' => '/^\s*(\d+[.)])\s+(.+)$/',
     ];
 
     private function flushParagraph(array &$tokens, array &$paragraphContent): void
