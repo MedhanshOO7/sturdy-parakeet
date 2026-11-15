@@ -11,9 +11,21 @@ $parser = new MarkdownParser();
 $markdown = <<<MD
 # Database Systems
 
-This is a paragraph containing some text.
+This is a paragraph.
 
-### SQL
+> This is a blockquote.
+
+- Apple
+- Banana
+
+1. First item
+2. Second item
+
+---
+
+```php
+echo "Hello World";
+```
 MD;
 
 // Pass Markdown through the lexer

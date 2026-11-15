@@ -74,36 +74,78 @@ class MarkdownParser
     // }
     //
 
+
     public function parse(array $tokens): array
     {
         $ast = [];
 
         foreach ($tokens as $token) {
-            // Convert tokens into AST nodes
-            if ($token['type'] === 'HEADING') {
-                // auto aappend
-                $ast[] = [
-                    'type' => 'heading',
-                    'level' => strlen($token['matches'][1]),
-                    'content' => $token['matches'][2]
-                ];
-            }
 
-            if ($token['type'] === 'PARAGRAPH') {
-                $ast[] = [
-                    'type' => 'paragraph',
-                    'content' => $token['content']
-                ];
-            }
+            switch ($token['type']) {
 
-            if ($token['type'] === 'CODE_BLOCK') {
-                $ast[] = [
-                    'type' => 'code_block',
-                    'language' => $token['language'],
-                    'content' => $token['content']
-                ];
-            }
+                // Heading
+                case 'HEADING':
+                    $ast[] = [
+                        'type' => 'heading',
+                        'level' => strlen($token['matches'][1]),
+                        'content' => $token['matches'][2]
+                    ];
+                    break;
 
+                // Paragraph
+                case 'PARAGRAPH':
+                    $ast[] = [
+                        'type' => 'paragraph',
+                        'content' => $token['content']
+                    ];
+                    break;
+
+                // Fenced code block
+                case 'CODE_BLOCK':
+                    $ast[] = [
+                        'type' => 'code_block',
+                        'language' => $token['language'],
+                        'content' => $token['content']
+                    ];
+                    break;
+
+                // Blockquote
+                case 'BLOCKQUOTE':
+                    $ast[] = [
+                        'type' => 'blockquote',
+                        'content' => $token['content']
+                    ];
+                    break;
+
+                // Unordered list item
+                case 'UNORDERED_LIST':
+                    $ast[] = [
+                        'type' => 'unordered_list_item',
+                        'marker' => $token['matches'][1],
+                        'content' => $token['matches'][2]
+                    ];
+                    break;
+
+                // Ordered list item
+                case 'ORDERED_LIST':
+                    $ast[] = [
+                        'type' => 'ordered_list_item',
+                        'marker' => $token['matches'][1],
+                        'content' => $token['matches'][2]
+                    ];
+                    break;
+
+                // Horizontal rule
+                case 'HORIZONTAL_RULE':
+                    $ast[] = [
+                        'type' => 'horizontal_rule'
+                    ];
+                    break;
+
+                // Blank lines do not need AST nodes
+                case 'BLANK_LINE':
+                    break;
+            }
         }
 
         return $ast;
