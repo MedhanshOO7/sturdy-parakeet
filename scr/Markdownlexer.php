@@ -39,6 +39,7 @@ class MarkdownLexer
         'BLOCKQUOTE' => '/^>\s?(.*)$/',
         'UNORDERED_LIST' => '/^\s*([-*+])\s+(.+)$/',
         'ORDERED_LIST' => '/^\s*(\d+[.)])\s+(.+)$/',
+        'HORIZONTAL_RULE' => '/^\s*(?:(?:-\s*){3,}|(?:\*\s*){3,}|(?:_\s*){3,})$/',
     ];
 
     private function flushParagraph(array &$tokens, array &$paragraphContent): void

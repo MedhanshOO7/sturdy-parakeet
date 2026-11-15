@@ -17,11 +17,18 @@ This is a paragraph.
 - Unordered list item 3
 
 # A heading
+## A heading 2
+### A heading 3
+#### Hello
 
 - Unordered list item -1
 
 1. Ordered list item 1
 2. Ordered list item 2
+
+--- 
+
+***
 MD;
 
 $tokens = $lexer->tokenize($markdown);
