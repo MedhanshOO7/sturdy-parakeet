@@ -31,8 +31,45 @@ class MarkdownLexer
     {
         $lines = explode("\n", $markdown);
         $tokens = [];
+
+        // later to be used for the fencing thing
+        $insideCodeBlock = false;
+        $codeLanguage = 'text';
+        $codeContent = [];
+
         foreach ($lines as $line) {
             $matched = false;
+
+            if ($insideCodeBlock == true) {
+                // do stuff
+
+                // closing fence 
+                // match the $line(```) with the FENCE 
+                if (preg_match('/^```\s*$/', $line, $matches)) {
+
+                    // add existing to the tokesn 
+                    $token = array(
+                        'type' => 'CODE_BLOCK',
+                        'language' => $codeLanguage,
+                        // making content (array of lines) to string
+                        'content' => implode("\n", $codeContent)
+                    );
+                    array_push($tokens, $token);
+
+                    // yes then reset all 
+                    $insideCodeBlock = false;
+                    $insideCodeBlock = false;
+                    $codeLanguage = 'text';
+                    $codeContent = [];
+
+
+                    continue;
+                }
+
+                array_push($codeContent, $line);
+                continue;
+            }
+
             // now matching the lines with the rules 
             foreach ($this->rules as $tokenType => $pattern) {
                 // if the rule is matched 
@@ -43,6 +80,17 @@ class MarkdownLexer
                         'type' => $tokenType,
                         'matches' => $matches
                     );
+
+                    //verify is it code block that we matched 
+                    if ($tokenType == 'FENCE') {
+                        $insideCodeBlock = true;
+                        $codeLanguage = $matches[1];
+                        $codeContent = [];
+
+                        //skip the outer loop 
+                        continue 2;
+                    }
+
 
                     array_push($tokens, $token);
 
@@ -58,9 +106,10 @@ class MarkdownLexer
                     "content" => $line
                 );
 
-                array_push($tokens,$token);
+                array_push($tokens, $token);
             }
         }
+
         return $tokens;
     }
 }

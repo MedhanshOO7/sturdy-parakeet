@@ -7,7 +7,12 @@ $lexer = new MarkdownLexer();
 $markdown = <<<MD
 # Database Systems
 
-This is a paragraph.
+```php
+echo "Hello";
+echo "World";
+
+# This is not a heading
+```
 
 ## SQL
 MD;
