@@ -89,6 +89,21 @@ class MarkdownParser
                 ];
             }
 
+            if ($token['type'] === 'PARAGRAPH') {
+                $ast[] = [
+                    'type' => 'paragraph',
+                    'content' => $token['content']
+                ];
+            }
+
+            if ($token['type'] === 'CODE_BLOCK') {
+                $ast[] = [
+                    'type' => 'code_block',
+                    'language' => $token['language'],
+                    'content' => $token['content']
+                ];
+            }
+
         }
 
         return $ast;
