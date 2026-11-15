@@ -20,13 +20,39 @@ class MarkdownLexer
             * () capture group 
             * \w+ word(s) 
             * ? optional 
+            *
+            * TODO: blank lines 
+            *'/^\s*$/' 
+            *
+            * ^	Start of line
+            * \s*	Zero or more whitespace characters
+            * $	End of line
+            *
+            *
             */
 
 
     private array $rules = [
         'HEADING' => '/^(#{1,6})\s+(.+)$/',
-        'FENCE'   => '/^```(\w+)?\s*$/'
+        'FENCE'   => '/^```(\w+)?\s*$/',
+        'BLANK_LINE' => '/^\s*$/',
     ];
+
+    private function flushParagraph(array &$tokens, array &$paragraphContent): void
+    {
+        // Implement this
+
+        if (!empty($paragraphContent)) {
+            $token = array(
+                'type' => 'PARAGRAPH',
+                'content' => implode("\n", $paragraphContent)
+            );
+            array_push($tokens, $token);
+            $paragraphContent = [];
+        }
+        return;
+    }
+
     public function tokenize(string $markdown): array
     {
         $lines = explode("\n", $markdown);
@@ -37,9 +63,21 @@ class MarkdownLexer
         $codeLanguage = 'text';
         $codeContent = [];
 
+        // later to be used for the paragraph 
+        $paragraphContent = [];
+
+        /*** 
+         * When to flush a paragraph 
+         *  Blank line
+         * Heading 
+         * FENCE 
+         * EOF
+         */
+
         foreach ($lines as $line) {
             $matched = false;
 
+            // handlng code block 
             if ($insideCodeBlock == true) {
                 // do stuff
 
@@ -58,7 +96,6 @@ class MarkdownLexer
 
                     // yes then reset all 
                     $insideCodeBlock = false;
-                    $insideCodeBlock = false;
                     $codeLanguage = 'text';
                     $codeContent = [];
 
@@ -74,6 +111,10 @@ class MarkdownLexer
             foreach ($this->rules as $tokenType => $pattern) {
                 // if the rule is matched 
                 if (preg_match($pattern, $line, $matches)) {
+
+                    // flush the paragraph content if any
+                    $this->flushParagraph($tokens, $paragraphContent);
+
                     $matched = true;
 
                     $token = array(
@@ -84,7 +125,9 @@ class MarkdownLexer
                     //verify is it code block that we matched 
                     if ($tokenType == 'FENCE') {
                         $insideCodeBlock = true;
-                        $codeLanguage = $matches[1];
+                        $codeLanguage = (($matches[1] ?? '') !== '')
+                            ? $matches[1]
+                            : 'text';
                         $codeContent = [];
 
                         //skip the outer loop 
@@ -101,14 +144,11 @@ class MarkdownLexer
             //check if it is not matched 
             if ($matched == false) {
                 //mark it as unknown 
-                $token = array(
-                    'type' => 'UNKNOWN',
-                    "content" => $line
-                );
-
-                array_push($tokens, $token);
+                array_push($paragraphContent, $line);
             }
         }
+
+        $this->flushParagraph($tokens, $paragraphContent);
 
         return $tokens;
     }

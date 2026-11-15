@@ -7,14 +7,14 @@ $lexer = new MarkdownLexer();
 $markdown = <<<MD
 # Database Systems
 
+This is the first line
+and this is the second line.
+
 ```php
 echo "Hello";
-echo "World";
-
-# This is not a heading
 ```
 
-## SQL
+This is another paragraph.
 MD;
 
 $tokens = $lexer->tokenize($markdown);
