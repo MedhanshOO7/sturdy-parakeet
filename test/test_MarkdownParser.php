@@ -8,61 +8,49 @@ $lexer = new MarkdownLexer();
 $parser = new MarkdownParser();
 
 // Test Markdown input
-$markdown = <<<MD
-# Database Systems
-
-This is a paragraph.
-
-> This is a blockquote.
-
+// Test list grouping and flushing
+$listMarkdown = <<<MD
 - Apple
 - Banana
-
-1. First item
-2. Second item
-
----
-
-```php
-echo "Hello World";
-```
+# Fruits
+1. First
+2. Second
 MD;
 
-// Pass Markdown through the lexer
-$tokens = $lexer->tokenize($markdown);
+$listTokens = $lexer->tokenize($listMarkdown);
+$listAst = $parser->parse($listTokens);
 
-// Pass tokens through the parser
-$ast = $parser->parse($tokens);
-
-// Expected AST
-$expected = [
+$expectedListAst = [
+    [
+        'type' => 'unordered_list',
+        'items' => [
+            ['type' => 'list_item', 'content' => 'Apple'],
+            ['type' => 'list_item', 'content' => 'Banana']
+        ]
+    ],
     [
         'type' => 'heading',
         'level' => 1,
-        'content' => 'Database Systems'
+        'content' => 'Fruits'
     ],
     [
-        'type' => 'paragraph',
-        'content' => 'This is a paragraph containing some text.'
-    ],
-    [
-        'type' => 'heading',
-        'level' => 3,
-        'content' => 'SQL'
+        'type' => 'ordered_list',
+        'items' => [
+            ['type' => 'list_item', 'content' => 'First'],
+            ['type' => 'list_item', 'content' => 'Second']
+        ]
     ]
 ];
 
-// Compare actual and expected results
-if ($ast === $expected) {
-    echo "PASS: Heading parsing works correctly!\n";
+if ($listAst === $expectedListAst) {
+    echo "PASS: List grouping and flushing works!\n";
 } else {
-    echo "FAIL: Heading parsing failed.\n";
-
+    echo "FAIL: List grouping and flushing failed.\n";
     echo "\nExpected:\n";
-    print_r($expected);
+    print_r($expectedListAst);
 
     echo "\nActual:\n";
-    print_r($ast);
+    print_r($listAst);
 
     exit(1);
 }

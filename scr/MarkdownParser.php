@@ -74,12 +74,58 @@ class MarkdownParser
     // }
     //
 
+    private function flushCurrentList(&$ast, &$currentListType, &$currentListItems)
+    {
+        if ($currentListType !== null) {
+            $ast[] = [
+                'type' => $currentListType,
+                'items' => $currentListItems
+            ];
+            $currentListItems = [];
+            $currentListType = null;
+        }
+    }
 
     public function parse(array $tokens): array
     {
         $ast = [];
 
+        // this will be used to track the current list type and items
+        $currentListType = null;
+        $currentListItems = [];
+
         foreach ($tokens as $token) {
+
+            // hanel the list 
+            if ($token['type'] === 'UNORDERED_LIST' || $token['type'] === 'ORDERED_LIST') {
+                $newListType = ($token['type'] === 'UNORDERED_LIST') ? 'unordered_list' : 'ordered_list';
+
+                if ($currentListType === null) {
+                    $currentListType = $newListType;
+                }
+
+                // mismatch and not null tells us a new kind of list is there 
+                if ($currentListType !== null && $currentListType !== $newListType) {
+
+                    $ast[] = [
+                        'type' => $currentListType,
+                        'items' => $currentListItems
+                    ];
+
+                    $currentListItems = [];
+                    $currentListType = $newListType;
+                }
+
+                $currentListItems[] = [
+                    'type' => 'list_item',
+                    'content' => $token['matches'][2]
+                ];
+
+                continue;
+            }
+
+            // if not a list then flush and rest 
+            $this->flushCurrentList($ast, $currentListType, $currentListItems);
 
             switch ($token['type']) {
 
@@ -147,6 +193,9 @@ class MarkdownParser
                     break;
             }
         }
+
+        // flush any remaining list items at the end of parsing
+        $this->flushCurrentList($ast, $currentListType, $currentListItems);
 
         return $ast;
     }
