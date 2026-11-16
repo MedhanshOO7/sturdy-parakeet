@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/InlineParser.php';
+
 class MarkdownParser
 {
     //
@@ -74,6 +76,13 @@ class MarkdownParser
     // }
     //
 
+    private InlineParser $inlineParser;
+
+    public function __construct()
+    {
+        $this->inlineParser = new InlineParser();
+    }
+
     private function flushCurrentList(&$ast, &$currentListType, &$currentListItems)
     {
         if ($currentListType !== null) {
@@ -118,7 +127,8 @@ class MarkdownParser
 
                 $currentListItems[] = [
                     'type' => 'list_item',
-                    'content' => $token['matches'][2]
+                    // 'content' => $token['matches'][2]
+                    "children" => $this->inlineParser->parse($token['matches'][2])
                 ];
 
                 continue;
@@ -134,7 +144,8 @@ class MarkdownParser
                     $ast[] = [
                         'type' => 'heading',
                         'level' => strlen($token['matches'][1]),
-                        'content' => $token['matches'][2]
+                        // 'content' => $token['matches'][2]
+                        "children" => $this->inlineParser->parse($token['matches'][2])
                     ];
                     break;
 
@@ -142,7 +153,8 @@ class MarkdownParser
                 case 'PARAGRAPH':
                     $ast[] = [
                         'type' => 'paragraph',
-                        'content' => $token['content']
+                        // 'content' => $token['content']
+                        "children" => $this->inlineParser->parse($token['content'])
                     ];
                     break;
 
@@ -159,7 +171,8 @@ class MarkdownParser
                 case 'BLOCKQUOTE':
                     $ast[] = [
                         'type' => 'blockquote',
-                        'content' => $token['content']
+                        // 'content' => $token['content']
+                        "children" => $this->inlineParser->parse($token['content'])
                     ];
                     break;
 
@@ -168,7 +181,8 @@ class MarkdownParser
                     $ast[] = [
                         'type' => 'unordered_list_item',
                         'marker' => $token['matches'][1],
-                        'content' => $token['matches'][2]
+                        // 'content' => $token['matches'][2]
+                        "children" => $this->inlineParser->parse($token['matches'][2])
                     ];
                     break;
 
@@ -177,7 +191,8 @@ class MarkdownParser
                     $ast[] = [
                         'type' => 'ordered_list_item',
                         'marker' => $token['matches'][1],
-                        'content' => $token['matches'][2]
+                        // 'content' => $token['matches'][2]
+                        "children" => $this->inlineParser->parse($token['matches'][2])
                     ];
                     break;
 
@@ -193,6 +208,7 @@ class MarkdownParser
                     break;
             }
         }
+
 
         // flush any remaining list items at the end of parsing
         $this->flushCurrentList($ast, $currentListType, $currentListItems);
