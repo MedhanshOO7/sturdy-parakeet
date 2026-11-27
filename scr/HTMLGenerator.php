@@ -5,16 +5,11 @@ class HTMLGenerator
     public function generate(array $ast): string
     {
         $html = '';
-
-
         // now just traverse 
         foreach ($ast as $node) {
-
             switch ($node['type']) {
-
                 // Headings
                 case 'heading':
-
                     $level = (int) $node['level'];
 
                     if ($level < 1 || $level > 6) {
@@ -203,6 +198,8 @@ class HTMLGenerator
                         $html .= '"';
                     }
                     $html .= '>';
+                    // fix: image fall throught the default case
+                    break; 
 
 
                 default:
