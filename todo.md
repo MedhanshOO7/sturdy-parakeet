@@ -19,6 +19,7 @@ A running checklist for MarkBase. Keep this in sync as work lands.
 - [x] Inline scripts extracted into `js/`
 - [x] README with quick start, contents index, API flows (Mermaid), and CSS class reference
 - [x] `todo.md` and developer Podman guide
+- [x] `guide.md` command cheatsheet (setup, Podman, curl, DB, troubleshooting)
 
 ## Setup & tooling
 
