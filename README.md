@@ -126,6 +126,119 @@ All endpoints return JSON and require an authenticated session (except
 
 ---
 
+## API flows
+
+### Authentication
+
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant A as api/*.php
+    participant DB as MariaDB
+
+    U->>A: POST /api/signup.php {username,email,password}
+    A->>DB: INSERT INTO users (hashed password)
+    DB-->>A: 201 created
+    A-->>U: 201 success
+
+    U->>A: POST /api/login.php {email,password}
+    A->>DB: SELECT user WHERE email
+    DB-->>A: user row
+    A->>A: password_verify + session_start + regenerate id
+    A-->>U: 200 success + session cookie
+
+    U->>A: POST /api/logout.php
+    A->>A: clear + destroy session
+    A-->>U: 200 success
+```
+
+### Document lifecycle (authenticated)
+
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant D as api/documents/*.php
+    participant M as Document (app)
+    participant DB as MariaDB
+
+    Note over U,D: every call requires a valid session (else 401)
+
+    U->>D: POST save.php {title, markdown_content, original_filename?}
+    D->>M: save(userId, ...)
+    M->>DB: INSERT INTO documents
+    DB-->>M: new id
+    M-->>D: id
+    D-->>U: 201 {document:{id,...}}
+
+    U->>D: GET list.php
+    D->>M: listDocuments(userId)
+    M->>DB: SELECT metadata WHERE user_id
+    DB-->>M: rows
+    M-->>D: rows
+    D-->>U: 200 {documents:[...]}
+
+    U->>D: GET get.php?id=ID
+    D->>M: retrieveDocument(id, userId)
+    M->>DB: SELECT * WHERE id AND user_id
+    DB-->>M: row / none
+    M-->>D: row / null
+    D-->>U: 200 {document} or 404
+
+    U->>D: POST update.php {id, title, markdown_content}
+    D->>M: update(id, userId, ...)
+    M->>DB: UPDATE ... WHERE id AND user_id
+    DB-->>M: rowCount
+    M-->>D: bool
+    D-->>U: 200 or 404
+
+    U->>D: POST delete.php {id}
+    D->>M: delete(id, userId)
+    M->>DB: DELETE ... WHERE id AND user_id
+    DB-->>M: rowCount
+    M-->>D: bool
+    D-->>U: 200 or 404
+```
+
+### Markdown rendering
+
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant R as api/render.php
+    participant E as Renderer (app)
+    participant P as scr/ (lexer→parser→HTML)
+
+    U->>R: POST /api/render.php (JSON markdown OR multipart .md file)
+    R->>R: validate method, content-type, size (≤1 MB)
+    R->>E: render(markdown)
+    E->>P: parse + generate HTML
+    P-->>E: html
+    E-->>R: html
+    R-->>U: 200 {html}
+    Note over U: HTML injected into sandboxed <iframe>
+```
+
+### Request guard (shared by all endpoints)
+
+```mermaid
+flowchart TD
+    A[Request] --> B{session active?}
+    B -- no --> C[401 Authentication required]
+    B -- yes --> D{method allowed?}
+    D -- no --> E[405 + Allow header]
+    D -- yes --> F{content-type / JSON valid?}
+    F -- no --> G[400 / 415]
+    F -- yes --> H{required fields present?}
+    H -- no --> I[422 invalid input]
+    H -- yes --> J[call domain model]
+    J --> K{success?}
+    K -- no --> L[404 not found]
+    K -- yes --> M[200 / 201 success]
+    J -. exception .-> N[500 server error]
+```
+
+---
+
 ## CSS class reference
 
 The stylesheets in `css/` are intentionally bare. Use this table to know what
