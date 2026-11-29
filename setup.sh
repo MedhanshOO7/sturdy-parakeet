@@ -29,6 +29,15 @@ fi
 
 echo "==> Using compose command: ${COMPOSE[*]}"
 
+# --- 2b. Ensure the Podman socket is up for the docker-compose provider ------
+# `podman compose` delegates to docker-compose, which talks to Podman over a
+# socket. On a fresh login that socket may not be running yet, so start it.
+# (Starting an already-running socket is a no-op.)
+if [[ "${COMPOSE[0]}" == "podman" && "${COMPOSE[1]}" == "compose" ]]; then
+    echo "==> Ensuring Podman socket is running"
+    systemctl --user start podman.socket >/dev/null 2>&1 || true
+fi
+
 # --- 3. Ensure a .env file exists (container-aware defaults) -----------------
 if [[ ! -f .env ]]; then
     echo "==> Creating .env from .env.example"
