@@ -241,58 +241,81 @@ flowchart TD
 
 ## CSS class reference
 
-The stylesheets in `css/` are intentionally bare. Use this table to know what
-each class targets and **where to add its rules**. "Edit in" points to the file
-that should hold the rule; shared classes live in `base.css`.
+The stylesheets in `css/` are intentionally bare. The classes are grouped below
+by the file that should hold their rules. "Used by" shows where the class
+appears; "Edit in" is the stylesheet to add the rule to.
 
-| Class | Used by | What it styles | Edit in |
-| ----- | ------- | -------------- | ------- |
-| `app` | index.php | Top-level page wrapper / max width | `app.css` |
-| `app-header` | index.php | Page header block | `app.css` |
-| `app-title` | all pages | Product title ("MarkBase") | `base.css` |
-| `app-description` | index.php | Subtitle under the title | `app.css` |
-| `section-title` | index.php | Heading of each section | `app.css` |
-| `editor-section` | index.php | Markdown editor card | `app.css` |
-| `markdown-form` | index.php | The editor `<form>` layout | `app.css` |
-| `input-container` | index.php | Label + field group wrapper | `app.css` |
-| `document-title-input` | index.php | Document title text input | `app.css` |
-| `markdown-input` | index.php | Markdown `<textarea>` | `app.css` |
-| `markdown-file-input` | index.php | File upload input | `app.css` |
-| `editor-actions` | index.php | Row of editor buttons | `app.css` |
-| `render-button` | index.php | "Render Markdown" button | `app.css` |
-| `save-button` | index.php | "Save / Update Document" button | `app.css` |
-| `clear-button` | index.php | "Clear" button | `app.css` |
-| `editor-status` | index.php | Status line under the editor | `app.css` |
-| `preview-section` | index.php | Preview card | `app.css` |
-| `preview-header` | index.php | Preview card header | `app.css` |
-| `preview-container` | index.php | Wrapper around the preview frame | `app.css` |
-| `preview-frame` | index.php | Sandboxed `<iframe>` preview | `app.css` |
-| `documents-section` | index.php | Saved-documents card | `app.css` |
-| `documents-header` | index.php | Saved-documents header row | `app.css` |
-| `new-document-button` | index.php | "New Document" button | `app.css` |
-| `documents-list` | index.php | `<ul>` of saved documents | `app.css` |
-| `documents-status` | index.php | Status line under the list | `app.css` |
-| `document-item` | js/app.js | One saved-document row (`<li>`) | `app.css` |
-| `document-title` | js/app.js | Title text inside a row | `app.css` |
-| `document-meta` | js/app.js | Filename + date text in a row | `app.css` |
-| `document-open-button` | js/app.js | "Open" button in a row | `app.css` |
-| `document-delete-button` | js/app.js | "Delete" button in a row | `app.css` |
-| `auth-container` | login/signup | Centered auth card | `auth.css` |
-| `auth-header` | login/signup | Auth card header | `auth.css` |
-| `auth-description` | login/signup | Text under the title | `auth.css` |
-| `auth-section` | login/signup | Form section wrapper | `auth.css` |
-| `auth-form` | login/signup | The auth `<form>` layout | `auth.css` |
-| `form-group` | login/signup | Label + input group | `auth.css` |
-| `form-input` | login/signup | Text/email/password inputs | `auth.css` |
-| `auth-button` | login/signup | Submit button | `auth.css` |
-| `auth-footer` | login/signup | "Don't have an account?" footer | `auth.css` |
-| `form-status` | login/signup | Status message line | `base.css` |
-| `markdown-body` | output.html | Rendered Markdown container | `markdown.css` |
-| `language-php` | output.html | Inline code block language label | `markdown.css` |
+### Shared — `base.css`
 
-> Dynamic classes (`document-item`, `document-title`, `document-meta`,
-> `document-open-button`, `document-delete-button`) are created in `js/app.js`
-> and styled in `app.css`.
+Applies across every page.
+
+| Class | Used by | What it styles |
+| ----- | ------- | -------------- |
+| `app-title` | all pages | Product title ("MarkBase") |
+| `form-status` | login/signup | Status message line |
+
+### App / editor — `app.css`
+
+The main application UI in `index.php` (plus JS-generated document rows).
+
+| Class | Used by | What it styles |
+| ----- | ------- | -------------- |
+| `app` | index.php | Top-level page wrapper / max width |
+| `app-header` | index.php | Page header block |
+| `app-description` | index.php | Subtitle under the title |
+| `section-title` | index.php | Heading of each section |
+| `editor-section` | index.php | Markdown editor card |
+| `markdown-form` | index.php | The editor `<form>` layout |
+| `input-container` | index.php | Label + field group wrapper |
+| `document-title-input` | index.php | Document title text input |
+| `markdown-input` | index.php | Markdown `<textarea>` |
+| `markdown-file-input` | index.php | File upload input |
+| `editor-actions` | index.php | Row of editor buttons |
+| `render-button` | index.php | "Render Markdown" button |
+| `save-button` | index.php | "Save / Update Document" button |
+| `clear-button` | index.php | "Clear" button |
+| `editor-status` | index.php | Status line under the editor |
+| `preview-section` | index.php | Preview card |
+| `preview-header` | index.php | Preview card header |
+| `preview-container` | index.php | Wrapper around the preview frame |
+| `preview-frame` | index.php | Sandboxed `<iframe>` preview |
+| `documents-section` | index.php | Saved-documents card |
+| `documents-header` | index.php | Saved-documents header row |
+| `new-document-button` | index.php | "New Document" button |
+| `documents-list` | index.php | `<ul>` of saved documents |
+| `documents-status` | index.php | Status line under the list |
+| `document-item` | js/app.js | One saved-document row (`<li>`) |
+| `document-title` | js/app.js | Title text inside a row |
+| `document-meta` | js/app.js | Filename + date text in a row |
+| `document-open-button` | js/app.js | "Open" button in a row |
+| `document-delete-button` | js/app.js | "Delete" button in a row |
+
+> The `document-*` row classes are created dynamically in `js/app.js`.
+
+### Auth pages — `auth.css`
+
+The login and sign-up screens.
+
+| Class | Used by | What it styles |
+| ----- | ------- | -------------- |
+| `auth-container` | login/signup | Centered auth card |
+| `auth-header` | login/signup | Auth card header |
+| `auth-description` | login/signup | Text under the title |
+| `auth-section` | login/signup | Form section wrapper |
+| `auth-form` | login/signup | The auth `<form>` layout |
+| `form-group` | login/signup | Label + input group |
+| `form-input` | login/signup | Text/email/password inputs |
+| `auth-button` | login/signup | Submit button |
+| `auth-footer` | login/signup | "Don't have an account?" footer |
+
+### Rendered markdown — `markdown.css`
+
+Styling for the generated preview (`output.html`).
+
+| Class | Used by | What it styles |
+| ----- | ------- | -------------- |
+| `markdown-body` | output.html | Rendered Markdown container |
+| `language-php` | output.html | Inline code block language label |
 
 ---
 
