@@ -326,13 +326,33 @@ The login and sign-up screens.
 
 ### Rendered markdown — `markdown.css`
 
-Styling for the rendered Markdown preview (injected into the preview iframe
-from `css/markdown.css`, so editing this file restyles the preview).
+Styling for the rendered Markdown preview. `js/app.js` injects
+`css/markdown.css` into the preview iframe (wrapping the output in
+`<main class="markdown-body">`), so editing this file restyles the live preview.
 
-| Class | Used by | What it styles |
-| ----- | ------- | -------------- |
-| `markdown-body` | rendered preview | Rendered Markdown container |
-| `language-php` | rendered preview | Inline code block language label |
+Unlike the other pages, the generated Markdown is plain semantic HTML, so this
+sheet uses **element selectors** (scoped under `.markdown-body`) rather than
+classes — that way almost every part is customizable. Tweak the `:root`
+variables first, then the per-element rules.
+
+| Selector | What it styles |
+| -------- | -------------- |
+| `:root` | CSS variables (colors, fonts, spacing, radius) |
+| `.markdown-body` | Preview container |
+| `h1`–`h6` | Headings (`h1`/`h2` get underlines) |
+| `p` | Paragraphs |
+| `strong`, `em`, `del` | Bold, italic, strikethrough |
+| `a` | Links (+ hover/focus) |
+| `ul`, `ol`, `li` | Lists (incl. nesting) |
+| `blockquote` | Blockquotes |
+| `code` | Inline code |
+| `pre`, `pre code` | Fenced code blocks |
+| `code[class^="language-"]` | Per-language code hook |
+| `img` | Images |
+| `hr` | Horizontal rules |
+
+> The Markdown engine (`scr/`) emits: `h1`–`h6`, `p`, `strong`, `em`, `del`,
+> `a`, `img`, `ul`, `ol`, `li`, `blockquote`, `pre`, `code`, `hr`.
 
 ---
 
