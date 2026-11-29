@@ -23,8 +23,8 @@ inside the containers.
 ## Quick start
 
 ```bash
-git clone <this-repo>
-cd php-project
+git clone https://github.com/MedhanshOO7/sturdy-parakeet.git
+cd sturdy-parakeet
 ./setup.sh
 ```
 
@@ -54,6 +54,21 @@ starts.
 podman compose down       # stop containers (keeps data)
 podman compose down -v    # stop and delete the database + vendor volumes
 ```
+
+---
+
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [Quick start](#quick-start)
+- [Services](#services)
+- [Configuration (`.env`)](#configuration-env)
+- [Project structure](#project-structure)
+- [API endpoints](#api-endpoints)
+- [API flows](#api-flows)
+- [CSS class reference](#css-class-reference)
+- [Development workflow](#development-workflow)
+- [TODO](todo.md)
 
 ---
 
