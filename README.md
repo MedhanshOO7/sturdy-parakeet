@@ -68,6 +68,7 @@ podman compose down -v    # stop and delete the database + vendor volumes
 - [API flows](#api-flows)
 - [CSS class reference](#css-class-reference)
 - [Development workflow](#development-workflow)
+- [Command guide](guide.md)
 - [TODO](todo.md)
 
 ---
