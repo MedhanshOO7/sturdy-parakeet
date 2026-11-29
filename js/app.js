@@ -19,6 +19,25 @@ const newDocumentButton = document.getElementById("new-document-button");
 // the currently loaded document ID (null when editing a new doc)
 let currentDocumentId = null;
 
+// cached rendered-Markdown CSS (loaded from css/markdown.css so the preview
+// can be styled by editing that file)
+let markdownCss = "";
+
+async function loadMarkdownCss() {
+    if (markdownCss !== "") {
+        return markdownCss;
+    }
+
+    try {
+        const response = await fetch("./css/markdown.css");
+        markdownCss = response.ok ? await response.text() : "";
+    } catch {
+        markdownCss = "";
+    }
+
+    return markdownCss;
+}
+
 // load the list of saved documents from the API
 async function loadDocuments() {
     documentsStatus.textContent = "Loading documents...";
@@ -281,16 +300,22 @@ async function renderMarkdown() {
             );
         }
 
-        // Display rendered HTML inside a sandboxed iframe.
+        // Display rendered HTML inside a sandboxed iframe, styled by
+        // css/markdown.css (injected here so editing that file restyles it).
+        const css = await loadMarkdownCss();
+
         previewFrame.srcdoc = `
                     <!DOCTYPE html>
                     <html lang="en">
                     <head>
                         <meta charset="UTF-8">
                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <style>${css}</style>
                     </head>
                     <body>
-                        ${result.html}
+                        <main class="markdown-body">
+                            ${result.html}
+                        </main>
                     </body>
                     </html>
                 `;

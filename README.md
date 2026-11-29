@@ -326,12 +326,13 @@ The login and sign-up screens.
 
 ### Rendered markdown — `markdown.css`
 
-Styling for the generated preview (`output.html`).
+Styling for the rendered Markdown preview (injected into the preview iframe
+from `css/markdown.css`, so editing this file restyles the preview).
 
 | Class | Used by | What it styles |
 | ----- | ------- | -------------- |
-| `markdown-body` | output.html | Rendered Markdown container |
-| `language-php` | output.html | Inline code block language label |
+| `markdown-body` | rendered preview | Rendered Markdown container |
+| `language-php` | rendered preview | Inline code block language label |
 
 ---
 
