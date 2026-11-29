@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>IDK</title>
+    </head>
+
+    <body>
+        <main id="auth-container" class="auth-container">
+            <header id="auth-header" class="auth-header">
+                <h1 class="app-title">MarkBase</h1>
+                <p class="auth-description">Welcome back! Login to continue.</p>
+            </header>
+
+            <section id="login-section" class="auth-section">
+                <h2>Login</h2>
+
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-input"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" id="login-button" class="auth-button">
+                        Login
+                    </button>
+                </form>
+
+                <p
+                    id="login-status"
+                    class="form-status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <p class="auth-footer">
+                    Don't have an account?
+                    <a href="./signup.html" id="signup-link">Sign up</a>
+                </p>
+            </section>
+        </main>
+
+        <script>
+            // store the elements
+            const form = document.getElementById("login-form");
+            const emailInput = document.getElementById("email");
+            const passwordInput = document.getElementById("password");
+            const loginButton = document.getElementById("login-button");
+            const statusMessage = document.getElementById("login-status");
+
+            //listen
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                loginButton.disabled = true;
+                statusMessage.textContent = "Logging in...";
+
+                const credentials = {
+                    email: emailInput.value.trim(),
+                    password: passwordInput.value,
+                };
+
+                try {
+                    // fetch is used to send a POST request to the login API endpoint with the user's credentials. The response is then processed to determine if the login was successful or if there was an error. If successful, the user is redirected to the index page; otherwise, an error message is displayed.
+                    const response = await fetch("./api/login.php", {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+
+                        credentials: "same-origin",
+
+                        body: JSON.stringify(credentials),
+                    });
+
+                    let result;
+                    try {
+                        result = await response.json();
+                    } catch {
+                        const text = await response.text();
+                        throw new Error(text || `Server error (${response.status}).`);
+                    }
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.error || "Login failed.");
+                    }
+
+                    statusMessage.textContent = result.message;
+
+                    // Redirect after successful authentication
+                    window.location.href = "./index.php";
+                } catch (error) {
+                    statusMessage.textContent = error.message;
+                } finally {
+                    loginButton.disabled = false;
+                }
+            });
+        </script>
+    </body>
+</html>
