@@ -15,6 +15,9 @@ if (!isset($_SESSION['user_id'])) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <title>IDK</title>
+
+        <link rel="stylesheet" href="./css/base.css" />
+        <link rel="stylesheet" href="./css/app.css" />
     </head>
 
     <body>
